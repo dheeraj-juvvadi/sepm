@@ -1,0 +1,31 @@
+/* Audit Filters — Newsprint Dark */
+
+.filters-bar { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+
+.search-box {
+  display: flex; align-items: center; gap: 10px; flex: 1; min-width: 260px;
+  padding: 10px 14px; background: var(--np-surface);
+  border: 1px solid var(--np-rule); transition: all 0.15s;
+}
+.search-box:focus-within { border-color: var(--np-red); }
+.search-box svg { width: 18px; height: 18px; color: var(--np-dim); flex-shrink: 0; }
+.search-box input {
+  border: none; outline: none; background: transparent;
+  font-family: var(--font-ui); font-size: 0.85rem; color: var(--np-ink); width: 100%;
+}
+.search-box input::placeholder { color: var(--np-dim); }
+
+.filter-group { display: flex; gap: 10px; }
+.filter-group select {
+  padding: 10px 14px; border: 1px solid var(--np-rule);
+  background: var(--np-surface); font-family: var(--font-ui);
+  font-size: 0.82rem; color: var(--np-ink); cursor: pointer;
+  outline: none; transition: all 0.15s; appearance: auto;
+}
+.filter-group select:focus { border-color: var(--np-red); }
+
+@media (max-width: 768px) {
+  .filters-bar { flex-direction: column; }
+  .filter-group { flex-wrap: wrap; }
+  .filter-group select { flex: 1; min-width: 120px; }
+}

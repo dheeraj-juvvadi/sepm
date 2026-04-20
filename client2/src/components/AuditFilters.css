@@ -1,0 +1,7 @@
+/* AuditFilters — Swiss International */
+.audit-filters { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; align-items: center; }
+.audit-filter-input { flex: 1; min-width: 200px; padding: 10px 14px; border: 2px solid var(--swiss-black); font-family: var(--font-sans); font-size: 0.8rem; font-weight: 500; background: var(--swiss-bg); color: var(--swiss-black); outline: none; }
+.audit-filter-input:focus { border-color: var(--swiss-red); }
+.audit-filter-input::placeholder { color: var(--swiss-dim); }
+.audit-filter-select { padding: 10px 14px; border: 2px solid var(--swiss-black); font-family: var(--font-sans); font-size: 0.7rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em; background: var(--swiss-bg); color: var(--swiss-black); cursor: pointer; outline: none; }
+.audit-filter-select:focus { border-color: var(--swiss-red); }

@@ -1,0 +1,162 @@
+/* Login — Newsprint Dark */
+
+.login-layout { display: flex; min-height: 100vh; background: var(--np-bg); }
+
+.login-brand {
+  flex: 0 0 440px; background: var(--np-surface);
+  color: var(--np-body); display: flex; flex-direction: column;
+  justify-content: space-between; padding: 48px;
+  border-right: 2px solid var(--np-rule-strong);
+}
+.brand-content { position: relative; z-index: 1; }
+
+.brand-logo {
+  width: 44px; height: 44px; background: var(--np-red-muted);
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 28px; border: 1px solid var(--np-red);
+}
+.brand-logo svg { width: 24px; height: 24px; color: var(--np-red); }
+
+.brand-content h1 {
+  font-family: var(--font-headline); font-size: 2rem;
+  font-weight: 900; margin-bottom: 10px; letter-spacing: 0.04em;
+  color: var(--np-ink); text-transform: uppercase;
+}
+.brand-tagline {
+  font-family: var(--font-body); font-size: 0.95rem;
+  line-height: 1.7; color: var(--np-muted); margin-bottom: 40px; max-width: 340px;
+}
+
+.brand-features { display: flex; flex-direction: column; gap: 18px; }
+.brand-feature {
+  display: flex; align-items: center; gap: 12px;
+  font-family: var(--font-body); font-size: 0.88rem; color: var(--np-muted);
+}
+.brand-feature svg { width: 18px; height: 18px; flex-shrink: 0; color: var(--np-dim); }
+.brand-footer {
+  font-family: var(--font-mono); font-size: 0.7rem;
+  color: var(--np-dim); text-transform: uppercase; letter-spacing: 0.06em;
+}
+
+.login-form-panel {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  padding: 48px; background: var(--np-bg); overflow-y: auto;
+}
+.form-container { width: 100%; max-width: 400px; }
+
+.mobile-logo {
+  display: none; align-items: center; gap: 8px; margin-bottom: 24px;
+  font-family: var(--font-headline); color: var(--np-red);
+  font-weight: 800; font-size: 1.25rem; text-transform: uppercase;
+}
+.mobile-logo svg { width: 24px; height: 24px; }
+
+.form-header { margin-bottom: 32px; }
+.form-header h2 {
+  font-family: var(--font-headline); font-size: 1.5rem;
+  font-weight: 800; color: var(--np-ink); margin-bottom: 6px;
+}
+.form-header p { font-family: var(--font-body); color: var(--np-muted); font-size: 0.88rem; }
+
+.divider {
+  display: flex; align-items: center; gap: 16px;
+  margin-bottom: 24px; color: var(--np-dim);
+  font-family: var(--font-mono); font-size: 0.7rem;
+  text-transform: uppercase; letter-spacing: 0.08em;
+}
+.divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--np-rule); }
+
+.login-form { display: flex; flex-direction: column; gap: 20px; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group label {
+  font-family: var(--font-ui); font-size: 0.78rem; font-weight: 700;
+  color: var(--np-muted); text-transform: uppercase; letter-spacing: 0.06em;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.forgot-link { font-weight: 600; font-size: 0.75rem; color: var(--np-red); text-transform: none; letter-spacing: 0; }
+.forgot-link:hover { color: var(--np-red-hover); }
+
+.form-group input[type="email"],
+.form-group input[type="password"],
+.form-group input[type="text"] {
+  padding: 11px 14px; border: 1px solid var(--np-rule);
+  font-family: var(--font-ui); font-size: 0.88rem; color: var(--np-ink);
+  background: var(--np-surface); transition: all 0.15s; outline: none;
+}
+.form-group input:focus { border-color: var(--np-red); box-shadow: 0 0 0 2px var(--np-red-muted); }
+.form-group input::placeholder { color: var(--np-dim); }
+
+.password-wrapper { position: relative; }
+.password-wrapper input { width: 100%; padding-right: 44px; }
+.toggle-password {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  background: none; border: none; color: var(--np-dim);
+  cursor: pointer; display: flex; padding: 4px; transition: color 0.15s;
+}
+.toggle-password:hover { color: var(--np-muted); }
+.toggle-password svg { width: 20px; height: 20px; }
+
+.form-options { display: flex; align-items: center; }
+.checkbox-label {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 0.8rem; color: var(--np-muted); cursor: pointer; user-select: none;
+}
+.checkbox-label input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--np-red); cursor: pointer; }
+
+.btn-primary {
+  width: 100%; padding: 12px; border: none;
+  background: var(--np-red); color: #fff;
+  font-family: var(--font-ui); font-size: 0.85rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.06em;
+  cursor: pointer; transition: all 0.15s;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.btn-primary:hover:not(:disabled) { background: var(--np-red-hover); }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.spinner {
+  width: 20px; height: 20px;
+  border: 2.5px solid rgba(255,255,255,0.3); border-top-color: #fff;
+  border-radius: 50%; animation: spin 0.6s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.demo-section {
+  margin-top: 28px; padding-top: 24px; border-top: 2px solid var(--np-rule-strong);
+}
+.demo-title {
+  font-family: var(--font-ui); font-size: 0.7rem; font-weight: 700;
+  color: var(--np-dim); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 12px;
+}
+.demo-users { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+.demo-user-btn {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border: 1px solid var(--np-rule);
+  background: var(--np-surface); cursor: pointer; transition: all 0.15s;
+  text-align: left; font-family: inherit;
+}
+.demo-user-btn:hover { border-color: var(--np-red); background: var(--np-red-muted); }
+.demo-avatar {
+  width: 32px; height: 32px; background: var(--np-red-muted);
+  color: var(--np-red); display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; flex-shrink: 0;
+}
+.demo-info { display: flex; flex-direction: column; min-width: 0; }
+.demo-name {
+  font-family: var(--font-body); font-size: 0.8rem; font-weight: 600;
+  color: var(--np-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.demo-meta {
+  font-family: var(--font-mono); font-size: 0.65rem; color: var(--np-dim);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+@media (max-width: 1024px) { .login-brand { flex: 0 0 360px; padding: 36px; } }
+@media (max-width: 768px) {
+  .login-layout { flex-direction: column; }
+  .login-brand { display: none; }
+  .mobile-logo { display: flex; }
+  .login-form-panel { padding: 24px; }
+  .demo-users { grid-template-columns: 1fr; }
+}

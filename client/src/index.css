@@ -1,0 +1,92 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:wght@400;500;600;700;800;900&display=swap');
+
+/* ─── Newsprint Dark Mode Design Tokens ─── */
+:root {
+  /* Paper */
+  --np-bg: #0e0e0c;
+  --np-surface: #1a1a17;
+  --np-elevated: #242421;
+
+  /* Ink */
+  --np-ink: #F0EDE6;
+  --np-body: #C8C5BC;
+  --np-muted: #8A8783;
+  --np-dim: #5C5955;
+
+  /* Rules (borders) */
+  --np-rule: #2E2D28;
+  --np-rule-strong: #4A4843;
+  --np-rule-emphasis: #F0EDE6;
+
+  /* Editorial Red */
+  --np-red: #CC0000;
+  --np-red-hover: #E60000;
+  --np-red-muted: rgba(204,0,0,0.12);
+
+  /* Status Colors — editorial palette */
+  --np-green: #4A9E6F;
+  --np-green-bg: rgba(74,158,111,0.15);
+  --np-amber: #C89B3C;
+  --np-amber-bg: rgba(200,155,60,0.15);
+  --np-blue: #5B8DB8;
+  --np-blue-bg: rgba(91,141,184,0.15);
+  --np-purple: #9B7DB8;
+  --np-purple-bg: rgba(155,125,184,0.15);
+  --np-teal: #5EADA4;
+  --np-teal-bg: rgba(94,173,164,0.1);
+
+  /* Shadows */
+  --np-shadow: 3px 3px 0 #2E2D28;
+  --np-shadow-hover: 4px 4px 0 #CC0000;
+
+  /* Typography */
+  --font-headline: 'Playfair Display', 'Georgia', serif;
+  --font-body: 'Lora', 'Georgia', serif;
+  --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', monospace;
+}
+
+/* ─── Reset ─── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { font-size: 16px; scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-ui);
+  background: var(--np-bg);
+  color: var(--np-body);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3 { font-family: var(--font-headline); color: var(--np-ink); }
+h4, h5, h6 { font-family: var(--font-body); color: var(--np-ink); }
+
+a { color: var(--np-red); text-decoration: none; transition: color 0.15s; }
+a:hover { color: var(--np-red-hover); }
+
+code, .mono { font-family: var(--font-mono); }
+
+strong { color: var(--np-ink); }
+
+.app-loading {
+  display: flex; align-items: center; justify-content: center;
+  height: 100vh; color: var(--np-muted); font-size: 1rem;
+  font-family: var(--font-body); font-style: italic;
+}
+
+/* ─── Scrollbar ─── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--np-rule-strong); border-radius: 0; }
+::-webkit-scrollbar-thumb:hover { background: var(--np-muted); }
+
+/* ─── Utilities ─── */
+.text-green { color: var(--np-green) !important; }
+.text-red { color: var(--np-red) !important; }
+.text-muted { color: var(--np-muted) !important; }
+.text-bold { font-weight: 700 !important; color: var(--np-ink) !important; }
+.text-green-icon { color: var(--np-green); }
+.text-teal-icon { color: var(--np-teal); }
+.text-amber-icon { color: var(--np-amber); }

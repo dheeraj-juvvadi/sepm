@@ -1,0 +1,74 @@
+/* IAM — Swiss International */
+.iam-layout { display: flex; min-height: 100vh; background: var(--swiss-bg); }
+.iam-main { flex: 1; padding: 32px; overflow-y: auto; max-height: 100vh; }
+
+.iam-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 32px; padding-bottom: 16px; border-bottom: 4px solid var(--swiss-black); }
+.iam-header h1 { font-family: var(--font-sans); font-size: 2.5rem; font-weight: 900; color: var(--swiss-black); text-transform: uppercase; letter-spacing: -0.03em; line-height: 1; }
+.iam-header p { font-family: var(--font-sans); color: var(--swiss-muted); font-size: 0.8rem; font-weight: 500; margin-top: 6px; text-transform: uppercase; letter-spacing: 0.06em; }
+
+.iam-toolbar { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; align-items: center; }
+.iam-search { flex: 1; min-width: 200px; padding: 10px 14px; border: 2px solid var(--swiss-black); font-family: var(--font-sans); font-size: 0.8rem; font-weight: 500; background: var(--swiss-bg); color: var(--swiss-black); outline: none; }
+.iam-search:focus { border-color: var(--swiss-red); }
+.iam-search::placeholder { color: var(--swiss-dim); }
+
+.iam-btn { padding: 10px 20px; border: 2px solid var(--swiss-black); background: var(--swiss-black); color: var(--swiss-bg); font-family: var(--font-sans); font-size: 0.7rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.08em; cursor: pointer; transition: all 0.15s ease-out; display: flex; align-items: center; gap: 6px; }
+.iam-btn:hover { background: var(--swiss-red); border-color: var(--swiss-red); }
+.iam-btn svg { width: 16px; height: 16px; }
+
+.iam-stats-row { display: grid; grid-template-columns: repeat(4, 1fr); border: 2px solid var(--swiss-black); margin-bottom: 24px; }
+.iam-stat { padding: 16px 20px; border-right: 2px solid var(--swiss-black); }
+.iam-stat:last-child { border-right: none; }
+.iam-stat-num { font-family: var(--font-sans); font-size: 1.8rem; font-weight: 900; color: var(--swiss-black); line-height: 1; }
+.iam-stat-label { font-family: var(--font-sans); font-size: 0.6rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.12em; color: var(--swiss-muted); margin-top: 4px; }
+
+.iam-table-wrap { border: 2px solid var(--swiss-black); overflow-x: auto; }
+.iam-table { width: 100%; border-collapse: collapse; font-family: var(--font-sans); }
+.iam-table thead { background: var(--swiss-black); }
+.iam-table th { padding: 12px 16px; text-align: left; font-size: 0.65rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.12em; color: var(--swiss-bg); border-right: 1px solid rgba(255,255,255,0.1); }
+.iam-table th:last-child { border-right: none; }
+.iam-table td { padding: 12px 16px; font-size: 0.8rem; font-weight: 500; color: var(--swiss-body); border-bottom: 1px solid var(--swiss-border-light); border-right: 1px solid var(--swiss-border-light); }
+.iam-table td:last-child { border-right: none; }
+.iam-table tr:last-child td { border-bottom: none; }
+.iam-table tbody tr { transition: background 0.1s ease-out; }
+.iam-table tbody tr:hover { background: var(--swiss-surface); }
+
+.iam-user-cell { display: flex; align-items: center; gap: 12px; }
+.iam-user-avatar { width: 32px; height: 32px; background: var(--swiss-black); color: var(--swiss-bg); display: flex; align-items: center; justify-content: center; font-size: 0.65rem; font-weight: 900; flex-shrink: 0; }
+.iam-user-name { font-weight: 900; color: var(--swiss-black); text-transform: uppercase; letter-spacing: 0.02em; }
+.iam-user-email { font-size: 0.65rem; font-weight: 600; color: var(--swiss-muted); margin-top: 1px; text-transform: none; }
+
+.iam-role-badge { display: inline-block; padding: 3px 10px; border: 2px solid var(--swiss-black); font-size: 0.6rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em; }
+.iam-role-badge.admin { border-color: var(--swiss-red); color: var(--swiss-red); background: var(--swiss-red-muted); }
+.iam-role-badge.developer { border-color: var(--swiss-blue, #0066FF); color: var(--swiss-blue, #0066FF); background: rgba(0,102,255,0.08); }
+.iam-role-badge.operator { border-color: var(--swiss-amber); color: var(--swiss-amber); background: var(--swiss-amber-bg); }
+.iam-role-badge.viewer { border-color: var(--swiss-dim); color: var(--swiss-dim); background: var(--swiss-surface); }
+
+.iam-status-dot { display: inline-flex; align-items: center; gap: 6px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+.iam-status-dot::before { content: ''; width: 8px; height: 8px; background: var(--swiss-green); display: block; }
+.iam-status-dot.inactive::before { background: var(--swiss-dim); }
+
+.iam-action-btn { background: none; border: 2px solid var(--swiss-border-light); padding: 6px 12px; font-family: var(--font-sans); font-size: 0.65rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em; cursor: pointer; color: var(--swiss-black); transition: all 0.15s ease-out; }
+.iam-action-btn:hover { background: var(--swiss-black); color: var(--swiss-bg); border-color: var(--swiss-black); }
+
+.iam-empty { padding: 60px 20px; text-align: center; font-family: var(--font-sans); font-size: 0.85rem; font-weight: 700; color: var(--swiss-muted); text-transform: uppercase; letter-spacing: 0.08em; border: 2px solid var(--swiss-black); }
+
+/* Invite Modal */
+.iam-modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 24px; }
+.iam-modal { background: var(--swiss-bg); border: 4px solid var(--swiss-black); max-width: 440px; width: 100%; padding: 32px; }
+.iam-modal h2 { font-family: var(--font-sans); font-size: 1.5rem; font-weight: 900; text-transform: uppercase; letter-spacing: -0.02em; color: var(--swiss-black); margin-bottom: 24px; }
+.iam-modal .form-group { margin-bottom: 16px; display: flex; flex-direction: column; gap: 6px; }
+.iam-modal label { font-family: var(--font-sans); font-size: 0.7rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.1em; color: var(--swiss-black); }
+.iam-modal input, .iam-modal select { padding: 10px 14px; border: 2px solid var(--swiss-black); font-family: var(--font-sans); font-size: 0.8rem; font-weight: 500; background: var(--swiss-bg); color: var(--swiss-black); outline: none; }
+.iam-modal input:focus, .iam-modal select:focus { border-color: var(--swiss-red); }
+.iam-modal-actions { display: flex; gap: 8px; margin-top: 24px; }
+.iam-modal-actions .iam-btn { flex: 1; justify-content: center; }
+.iam-modal-actions .iam-btn.cancel { background: var(--swiss-bg); color: var(--swiss-black); }
+.iam-modal-actions .iam-btn.cancel:hover { background: var(--swiss-surface); }
+
+@media (max-width: 768px) {
+  .iam-main { padding: 16px; }
+  .iam-header h1 { font-size: 1.8rem; }
+  .iam-stats-row { grid-template-columns: repeat(2, 1fr); }
+  .iam-stat:nth-child(2) { border-right: none; }
+  .iam-stat:nth-child(1), .iam-stat:nth-child(2) { border-bottom: 2px solid var(--swiss-black); }
+}
