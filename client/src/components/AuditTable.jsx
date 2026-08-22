@@ -75,7 +75,20 @@ export default function AuditTable({ logs, loading, onSelect, page, totalPages, 
             {logs.map((log) => {
               const sev = severityConfig[log.severity] || severityConfig.info;
               return (
-                <tr key={log.id} onClick={() => onSelect(log)} className="clickable-row">
+                <tr
+                  key={log.id}
+                  tabIndex={0}
+                  role="button"
+                  aria-label={`View audit event ${log.label}`}
+                  onClick={() => onSelect(log)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault();
+                      onSelect(log);
+                    }
+                  }}
+                  className="clickable-row"
+                >
                   <td>
                     <div className="event-cell">
                       <span className="event-action">{log.label}</span>

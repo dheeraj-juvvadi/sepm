@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import { fetchBillingData, updateBudgetAlert, downloadInvoice } from '../data/mockData';
 import Sidebar from '../components/Sidebar';
+import Modal from '../components/Modal';
 import toast from 'react-hot-toast';
 import {
   HiOutlineCurrencyDollar,
@@ -55,17 +56,20 @@ function BarChart({ data, maxAmount }) {
 }
 
 function DonutChart({ breakdown, total }) {
-  let cumulative = 0;
   const radius = 52;
   const circumference = 2 * Math.PI * radius;
+  const arcs = breakdown.reduce((rows, item, i) => {
+    const previous = rows.at(-1);
+    const offset = previous ? previous.offset + previous.item.percentage : 0;
+    rows.push({ item, i, offset });
+    return rows;
+  }, []);
 
   return (
     <div className="donut-wrap">
       <svg viewBox="0 0 120 120" className="donut-svg">
         <circle cx="60" cy="60" r={radius} fill="none" stroke="#2E2D28" strokeWidth="14" />
-        {breakdown.map((item, i) => {
-          const offset = cumulative;
-          cumulative += item.percentage;
+        {arcs.map(({ item, i, offset }) => {
           const colors = ['#5EADA4', '#9B7DB8', '#CC0000', '#C89B3C', '#5B8DB8', '#8A8783'];
           return (
             <circle
@@ -96,6 +100,9 @@ export default function BillingPage() {
   const [loading, setLoading] = useState(true);
   const [editBudget, setEditBudget] = useState(false);
   const [budgetValue, setBudgetValue] = useState('');
+  const [savingBudget, setSavingBudget] = useState(false);
+  const [budgetError, setBudgetError] = useState('');
+  const [showPaymentModal, setShowPaymentModal] = useState(false);
 
   const loadBilling = useCallback(async () => {
     setLoading(true);
@@ -112,13 +119,23 @@ export default function BillingPage() {
 
   useEffect(() => { loadBilling(); }, [loadBilling]);
 
-  const handleBudgetSave = async () => {
+  const handleBudgetSave = async event => {
+    event.preventDefault();
+    const amount = Number(budgetValue);
+    if (!Number.isFinite(amount) || amount < 100 || amount > 1000000) {
+      setBudgetError('Enter a budget between $100 and $1,000,000.');
+      return;
+    }
+    setBudgetError('');
+    setSavingBudget(true);
     try {
-      await updateBudgetAlert(Number(budgetValue));
+      await updateBudgetAlert(amount);
       toast.success('Budget alert updated');
       setEditBudget(false);
     } catch {
       toast.error('Failed to update budget');
+    } finally {
+      setSavingBudget(false);
     }
   };
 
@@ -212,18 +229,23 @@ export default function BillingPage() {
           <div className="billing-card card-budget">
             <div className="card-header-row">
               <span className="card-label">Budget Alert</span>
-              <button className="edit-budget-btn" onClick={() => setEditBudget(!editBudget)}>
+              <button className="edit-budget-btn" type="button" aria-label={editBudget ? 'Cancel budget edit' : 'Edit budget alert'} onClick={() => { setBudgetError(''); setEditBudget(!editBudget); }}>
                 {editBudget ? <HiOutlineXMark /> : <HiOutlinePencilSquare />}
               </button>
             </div>
             {editBudget ? (
-              <div className="budget-edit">
+              <form className="budget-edit" onSubmit={handleBudgetSave}>
+                {budgetError && <p className="form-error" role="alert">{budgetError}</p>}
                 <div className="budget-input-wrap">
+                  <label htmlFor="monthly-budget" className="sr-only">Monthly budget</label>
                   <span className="budget-prefix">$</span>
-                  <input type="number" value={budgetValue} onChange={e => setBudgetValue(e.target.value)} className="budget-input" />
+                  <input id="monthly-budget" type="text" inputMode="numeric" value={budgetValue} onChange={e => setBudgetValue(e.target.value)} className="budget-input" disabled={savingBudget} />
                 </div>
-                <button className="btn-primary-sm" onClick={handleBudgetSave}>Save</button>
-              </div>
+                <div className="budget-actions">
+                  <button type="button" className="btn-secondary" onClick={() => setEditBudget(false)} disabled={savingBudget}>Cancel</button>
+                  <button type="submit" className="btn-primary-sm" disabled={savingBudget}>{savingBudget ? 'Saving...' : 'Save'}</button>
+                </div>
+              </form>
             ) : (
               <>
                 <div className="card-amount">${billing.totalBudget.toLocaleString()}</div>
@@ -287,7 +309,7 @@ export default function BillingPage() {
               </div>
               <div className="card-meta">
                 <span>Expires {billing.paymentMethod.expiry}</span>
-                <button className="btn-secondary-sm" onClick={() => toast('Payment settings coming soon', { icon: '💳' })}>Update</button>
+                <button className="btn-secondary-sm" onClick={() => setShowPaymentModal(true)}>Update</button>
               </div>
             </div>
           </div>
@@ -317,6 +339,59 @@ export default function BillingPage() {
           </div>
         </div>
       </main>
+
+      {showPaymentModal && <PaymentModal payment={billing.paymentMethod} onClose={() => setShowPaymentModal(false)} />}
     </div>
+  );
+}
+
+function PaymentModal({ payment, onClose }) {
+  const [cardNumber, setCardNumber] = useState('');
+  const [expiry, setExpiry] = useState(payment.expiry);
+  const [cvc, setCvc] = useState('');
+  const [error, setError] = useState('');
+
+  const submit = event => {
+    event.preventDefault();
+    const digits = cardNumber.replace(/\D/g, '');
+    if (digits.length < 13 || digits.length > 19) {
+      setError('Enter a card number with 13 to 19 digits.');
+      return;
+    }
+    if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(expiry)) {
+      setError('Use MM/YY as the expiry format.');
+      return;
+    }
+    if (!/^\d{3,4}$/.test(cvc)) {
+      setError('Enter the 3 or 4 digit security code.');
+      return;
+    }
+    setError('');
+    toast.success('Payment method saved in demo mode');
+    onClose();
+  };
+
+  return (
+    <Modal title="Update Payment Method" onClose={onClose}>
+      <form className="modal-body" onSubmit={submit}>
+        {error && <p className="form-error" role="alert">{error}</p>}
+        <div className="form-group">
+          <label htmlFor="card-number">Card number</label>
+          <input id="card-number" inputMode="numeric" autoComplete="cc-number" value={cardNumber} onChange={event => setCardNumber(event.target.value)} placeholder="4242 4242 4242 4242" required />
+        </div>
+        <div className="form-group">
+          <label htmlFor="card-expiry">Expiry</label>
+          <input id="card-expiry" inputMode="numeric" autoComplete="cc-exp" value={expiry} onChange={event => setExpiry(event.target.value)} placeholder="MM/YY" required />
+        </div>
+        <div className="form-group">
+          <label htmlFor="card-cvc">Security code</label>
+          <input id="card-cvc" inputMode="numeric" autoComplete="cc-csc" value={cvc} onChange={event => setCvc(event.target.value)} placeholder="123" required />
+        </div>
+        <div className="modal-footer">
+          <button type="button" className="btn-secondary" onClick={onClose}>Cancel</button>
+          <button type="submit" className="btn-primary-sm">Save Card</button>
+        </div>
+      </form>
+    </Modal>
   );
 }

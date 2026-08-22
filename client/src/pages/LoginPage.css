@@ -137,6 +137,14 @@
   text-align: left; font-family: inherit;
 }
 .demo-user-btn:hover { border-color: var(--np-red); background: var(--np-red-muted); }
+.forgot-link { border: 0; background: none; padding: 0; font: inherit; color: var(--np-blue); cursor: pointer; }
+.password-label-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.reset-panel {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  margin-top: 18px; padding: 16px; border: 1px solid var(--np-rule-strong);
+  background: rgba(91,141,184,0.08); color: var(--np-body); font-size: .85rem;
+}
+.reset-panel p { margin: 0; }
 .demo-avatar {
   width: 32px; height: 32px; background: var(--np-red-muted);
   color: var(--np-red); display: flex; align-items: center; justify-content: center;

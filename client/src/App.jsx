@@ -1,6 +1,7 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Navigate, Routes, Route } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
-import { AuthProvider, useAuth } from './context/AuthContext';
+import { AuthProvider } from './context/AuthContext';
+import { useAuth } from './hooks/useAuth';
 import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
 import IAMPage from './pages/IAMPage';
@@ -10,10 +11,13 @@ import DeploymentCustomizationPage from './pages/DeploymentCustomizationPage';
 import ServicesPage from './pages/ServicesPage';
 import BillingPage from './pages/BillingPage';
 import AuditLogsPage from './pages/AuditLogsPage';
+import SecurityCenterPage from './pages/SecurityCenterPage';
+import SettingsPage from './pages/SettingsPage';
+import NotFoundPage from './pages/NotFoundPage';
 
 function ProtectedRoute({ children }) {
   const { isAuthenticated, loading } = useAuth();
-  if (loading) return <div className="app-loading">Loading...</div>;
+  if (loading) return <div className="app-loading">Preparing control room...</div>;
   return isAuthenticated ? children : <Navigate to="/" replace />;
 }
 
@@ -25,7 +29,7 @@ function PermissionRoute({ permission, children }) {
 
 function PublicRoute({ children }) {
   const { isAuthenticated, loading } = useAuth();
-  if (loading) return <div className="app-loading">Loading...</div>;
+  if (loading) return <div className="app-loading">Preparing control room...</div>;
   return isAuthenticated ? <Navigate to="/dashboard" replace /> : children;
 }
 
@@ -42,7 +46,9 @@ function AppRoutes() {
       <Route path="/services" element={<ProtectedRoute><PermissionRoute permission="services"><ServicesPage /></PermissionRoute></ProtectedRoute>} />
       <Route path="/billing" element={<ProtectedRoute><PermissionRoute permission="billing"><BillingPage /></PermissionRoute></ProtectedRoute>} />
       <Route path="/audit-logs" element={<ProtectedRoute><PermissionRoute permission="auditLogs"><AuditLogsPage /></PermissionRoute></ProtectedRoute>} />
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="/security" element={<ProtectedRoute><SecurityCenterPage /></ProtectedRoute>} />
+      <Route path="/settings" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
+      <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );
 }

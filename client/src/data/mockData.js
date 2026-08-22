@@ -623,7 +623,7 @@ export async function updateServiceStorage(serviceId, newAllocation) {
   return { success: true };
 }
 
-export async function updateServiceConfig(serviceId, changes) {
+export async function updateServiceConfig(serviceId) {
   await delay(300);
   const session = getSession();
   addAuditLog({

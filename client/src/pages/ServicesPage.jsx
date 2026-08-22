@@ -1,7 +1,9 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import { fetchCloudServices, updateServiceAutoScale, updateServiceStorage, updateServiceConfig } from '../data/mockData';
 import Sidebar from '../components/Sidebar';
+import Modal from '../components/Modal';
+import ServicesConfigEditor from './ServicesConfigEditor';
 import toast from 'react-hot-toast';
 import {
   HiOutlineServerStack,
@@ -60,6 +62,7 @@ function AutoScaleEditor({ service, onSave, onCancel }) {
   const [saving, setSaving] = useState(false);
 
   const handleSave = async () => {
+    if (!Number.isInteger(min) || min < 0 || !Number.isInteger(max) || max > 50 || min > max) return;
     setSaving(true);
     try {
       await onSave(service.id, enabled, min, max);
@@ -74,7 +77,7 @@ function AutoScaleEditor({ service, onSave, onCancel }) {
       <div className="edit-row">
         <label className="toggle-label">
           <span>Auto-Scale</span>
-          <button className={`toggle-switch ${enabled ? 'on' : ''}`} onClick={() => setEnabled(!enabled)}>
+          <button type="button" className={`toggle-switch ${enabled ? 'on' : ''}`} role="switch" aria-checked={enabled} aria-label="Enable auto scaling" onClick={() => setEnabled(!enabled)}>
             <span className="toggle-knob"></span>
           </button>
         </label>
@@ -82,12 +85,12 @@ function AutoScaleEditor({ service, onSave, onCancel }) {
       {enabled && (
         <>
           <div className="edit-row">
-            <label>Min Instances</label>
-            <input type="number" min="0" max={max} value={min} onChange={e => setMin(Number(e.target.value))} className="edit-input" />
+            <label htmlFor="min-instances">Min Instances</label>
+            <input id="min-instances" type="number" min="0" max={max} value={min} onChange={e => setMin(Number(e.target.value))} className="edit-input" />
           </div>
           <div className="edit-row">
-            <label>Max Instances</label>
-            <input type="number" min={min} max="50" value={max} onChange={e => setMax(Number(e.target.value))} className="edit-input" />
+            <label htmlFor="max-instances">Max Instances</label>
+            <input id="max-instances" type="number" min={min} max="50" value={max} onChange={e => setMax(Number(e.target.value))} className="edit-input" />
           </div>
         </>
       )}
@@ -105,10 +108,12 @@ function AutoScaleEditor({ service, onSave, onCancel }) {
 function StorageEditor({ service, onSave, onCancel }) {
   const currentNum = parseFloat(service.storage.allocated);
   const unit = service.storage.allocated.replace(/[\d.]+\s*/, '');
+  const minimum = Math.ceil(service.storage.used);
   const [allocation, setAllocation] = useState(currentNum);
   const [saving, setSaving] = useState(false);
 
   const handleSave = async () => {
+    if (!Number.isFinite(allocation) || allocation < minimum) return;
     setSaving(true);
     try {
       await onSave(service.id, `${allocation} ${unit}`);
@@ -125,8 +130,8 @@ function StorageEditor({ service, onSave, onCancel }) {
         <span className="edit-value">{service.storage.used} {service.storage.used >= 1000 ? 'GB' : 'GB'} / {service.storage.allocated}</span>
       </div>
       <div className="edit-row">
-        <label>Allocation ({unit})</label>
-        <input type="number" min={Math.ceil(service.storage.used)} step={unit === 'TB' ? 0.5 : 10} value={allocation} onChange={e => setAllocation(Number(e.target.value))} className="edit-input" />
+        <label htmlFor="storage-allocation">Allocation ({unit})</label>
+        <input id="storage-allocation" type="number" min={minimum} step={unit === 'TB' ? 0.5 : 10} value={allocation} onChange={e => setAllocation(Number(e.target.value))} className="edit-input" />
       </div>
       <div className="storage-bar-lg">
         <div className="bar-track-lg">
@@ -154,22 +159,40 @@ function ServiceDetailModal({ service, onClose, onRefresh }) {
   const StatusIcon = statusCfg.icon;
 
   const handleAutoScaleSave = async (id, enabled, min, max) => {
-    await updateServiceAutoScale(id, enabled, min, max);
-    toast.success('Auto-scale settings updated');
-    setEditMode(null);
-    onRefresh();
+    try {
+      await updateServiceAutoScale(id, enabled, min, max);
+      toast.success('Auto-scale settings updated');
+      setEditMode(null);
+      onRefresh();
+    } catch {
+      toast.error('Failed to update auto-scale');
+    }
   };
 
   const handleStorageSave = async (id, newAlloc) => {
-    await updateServiceStorage(id, newAlloc);
-    toast.success('Storage resized successfully');
-    setEditMode(null);
-    onRefresh();
+    try {
+      await updateServiceStorage(id, newAlloc);
+      toast.success('Storage resized successfully');
+      setEditMode(null);
+      onRefresh();
+    } catch {
+      toast.error('Failed to resize storage');
+    }
+  };
+
+  const handleConfigurationSave = async (id, changes) => {
+    try {
+      await updateServiceConfig(id, changes);
+      toast.success('Service configuration updated');
+      setEditMode(null);
+      onRefresh();
+    } catch {
+      toast.error('Failed to configure service');
+    }
   };
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="service-detail-modal" onClick={e => e.stopPropagation()}>
+    <Modal title={`${service.name} · ${typeMeta.label}`} onClose={onClose} className="service-detail-modal">
         <div className="svc-modal-header">
           <div className="svc-modal-title">
             <div className="svc-type-icon" style={{ background: typeMeta.bg, color: typeMeta.color }}>
@@ -184,7 +207,6 @@ function ServiceDetailModal({ service, onClose, onRefresh }) {
               </div>
             </div>
           </div>
-          <button className="modal-close" onClick={onClose}><HiOutlineXMark /></button>
         </div>
 
         <div className="svc-modal-tabs">
@@ -351,14 +373,11 @@ function ServiceDetailModal({ service, onClose, onRefresh }) {
                   <div className="config-row"><span>Secrets</span><span>{service.secrets} encrypted</span></div>
                 </div>
               </div>
-              <button className="edit-trigger" onClick={() => { toast('Configuration editor coming soon', { icon: '⚙️' }); }}>
-                <HiOutlineCog6Tooth /> Edit Configuration
-              </button>
+              <ServicesConfigEditor service={service} onSave={handleConfigurationSave} onCancel={() => setEditMode(null)} />
             </div>
           )}
         </div>
-      </div>
-    </div>
+    </Modal>
   );
 }
 
@@ -486,7 +505,20 @@ export default function ServicesPage() {
                   const statusCfg = STATUS_MAP[svc.status] || STATUS_MAP.running;
                   const StatusIcon = statusCfg.icon;
                   return (
-                    <tr key={svc.id} onClick={() => setSelectedService(svc)} className="svc-row">
+                    <tr
+                      key={svc.id}
+                      tabIndex={0}
+                      role="button"
+                      aria-label={`Configure ${svc.name}`}
+                      onClick={() => setSelectedService(svc)}
+                      onKeyDown={event => {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                          event.preventDefault();
+                          setSelectedService(svc);
+                        }
+                      }}
+                      className="svc-row"
+                    >
                       <td>
                         <div className="svc-name-cell">
                           <strong>{svc.name}</strong>

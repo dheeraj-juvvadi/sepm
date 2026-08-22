@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import Sidebar from '../components/Sidebar';
 import { generateMetricsSnapshot } from '../data/mockData';
 import {
@@ -71,9 +71,7 @@ export default function MonitoringPage() {
   const [cpuHistory, setCpuHistory] = useState([]);
   const [memHistory, setMemHistory] = useState([]);
   const [netInHistory, setNetInHistory] = useState([]);
-  const [netOutHistory, setNetOutHistory] = useState([]);
   const [reqHistory, setReqHistory] = useState([]);
-  const [errHistory, setErrHistory] = useState([]);
   const [latencyHistory, setLatencyHistory] = useState([]);
   const intervalRef = useRef(null);
   const [lastUpdate, setLastUpdate] = useState(new Date());
@@ -85,18 +83,21 @@ export default function MonitoringPage() {
     setCpuHistory(prev => [...prev.slice(-(HISTORY_LENGTH - 1)), snap.cpu]);
     setMemHistory(prev => [...prev.slice(-(HISTORY_LENGTH - 1)), snap.memory]);
     setNetInHistory(prev => [...prev.slice(-(HISTORY_LENGTH - 1)), snap.networkIn / 1e6]);
-    setNetOutHistory(prev => [...prev.slice(-(HISTORY_LENGTH - 1)), snap.networkOut / 1e6]);
     setReqHistory(prev => [...prev.slice(-(HISTORY_LENGTH - 1)), snap.requestsPerSec]);
-    setErrHistory(prev => [...prev.slice(-(HISTORY_LENGTH - 1)), snap.errorRate]);
     setLatencyHistory(prev => [...prev.slice(-(HISTORY_LENGTH - 1)), snap.p99Latency]);
   }, []);
 
   useEffect(() => {
-    tick(); // initial
+    const timeoutRef = { current: null };
+    const scheduleInitialTick = () => setTimeout(tick, 0);
+    timeoutRef.current = scheduleInitialTick();
     intervalRef.current = setInterval(() => {
       if (!paused) tick();
     }, 2000);
-    return () => clearInterval(intervalRef.current);
+    return () => {
+      clearTimeout(timeoutRef.current);
+      clearInterval(intervalRef.current);
+    };
   }, [tick, paused]);
 
   if (!snapshot) return null;

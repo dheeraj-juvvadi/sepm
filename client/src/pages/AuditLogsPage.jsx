@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { useAuth } from '../context/AuthContext';
+import { useState, useEffect, useCallback } from 'react';
+import { useAuth } from '../hooks/useAuth';
 import { fetchAuditLogs, fetchCategories } from '../data/mockData';
 import Sidebar from '../components/Sidebar';
 import AuditTable from '../components/AuditTable';
@@ -26,7 +26,7 @@ export default function AuditLogsPage() {
     search: '',
   });
 
-  const loadLogs = async () => {
+  const loadLogs = useCallback(async () => {
     setLoading(true);
     try {
       const res = await fetchAuditLogs({ page, limit: 15, ...filters });
@@ -38,7 +38,7 @@ export default function AuditLogsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [page, filters]);
 
   useEffect(() => {
     fetchCategories().then(setCategories);
@@ -46,7 +46,7 @@ export default function AuditLogsPage() {
 
   useEffect(() => {
     loadLogs();
-  }, [page, filters]);
+  }, [loadLogs]);
 
   const handleFilterChange = (key, value) => {
     setFilters(prev => ({ ...prev, [key]: value }));

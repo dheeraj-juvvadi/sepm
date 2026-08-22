@@ -42,7 +42,7 @@
   /* Typography */
   --font-headline: 'Playfair Display', 'Georgia', serif;
   --font-body: 'Lora', 'Georgia', serif;
-  --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-ui: 'Sora', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', monospace;
 }
 
@@ -76,6 +76,62 @@ strong { color: var(--np-ink); }
   font-family: var(--font-body); font-style: italic;
 }
 
+.route-fallback { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+.route-fallback > div { max-width: 480px; background: var(--np-surface); border: 1px solid var(--np-rule-strong); padding: 28px; box-shadow: var(--np-shadow); }
+.route-fallback-kicker { margin-bottom: 8px; font-family: var(--font-mono); font-size: .75rem; letter-spacing: .16em; text-transform: uppercase; color: var(--np-muted); }
+.route-fallback h1 { color: var(--np-ink); }
+.route-fallback p { margin-top: 10px; }
+.route-fallback-action { display: inline-block; margin-top: 20px; padding: 10px 16px; border: 1px solid var(--np-red); color: var(--np-ink); min-height: 44px; line-height: 24px; }
+.route-fallback-action:hover, .route-fallback-action:focus-visible { color: #fff; background: var(--np-red); }
+
+.error-boundary { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+.error-boundary > div { max-width: 480px; background: var(--np-surface); border: 1px solid var(--np-rule-strong); padding: 28px; box-shadow: var(--np-shadow); }
+.error-boundary-kicker { margin-bottom: 8px; font-family: var(--font-mono); font-size: .75rem; letter-spacing: .16em; text-transform: uppercase; color: var(--np-muted); }
+.error-boundary h1 { color: var(--np-ink); }
+.error-boundary p { margin-top: 10px; }
+.error-boundary button { display: inline-block; margin-top: 20px; min-height: 44px; padding: 10px 16px; border: 1px solid var(--np-red); color: var(--np-ink); cursor: pointer; }
+.error-boundary button:hover, .error-boundary button:focus-visible { color: #fff; background: var(--np-red); }
+
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 1200; display: flex; align-items: center;
+  justify-content: center; padding: 24px; background: rgba(8,8,6,0.82);
+  backdrop-filter: blur(5px); animation: modal-fade 160ms ease-out;
+}
+
+.modal-content {
+  position: relative; width: min(100%, 520px); max-height: min(88vh, 760px);
+  overflow: auto; background: #171714; border: 1px solid var(--np-rule-strong);
+  box-shadow: 12px 12px 0 rgba(204,0,0,0.16); animation: modal-rise 180ms ease-out;
+}
+
+.modal-content:focus { outline: 2px solid var(--np-red); outline-offset: 2px; }
+
+.modal-content .modal-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 20px 24px 16px; border-bottom: 1px solid var(--np-rule);
+}
+
+.modal-content .modal-body { padding: 22px 24px 26px; }
+
+.modal-close {
+  display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px;
+  border: 1px solid var(--np-rule-strong); background: transparent; color: var(--np-muted); cursor: pointer;
+}
+
+.modal-close:hover, .modal-close:focus-visible { color: var(--np-red); border-color: currentColor; background: var(--np-red-muted); }
+
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible,
+[role="button"]:focus-visible, [role="menuitem"]:focus-visible, [role="switch"]:focus-visible {
+  outline: 2px solid var(--np-red); outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+@keyframes modal-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes modal-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+
 /* ─── Scrollbar ─── */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
@@ -89,4 +145,9 @@ strong { color: var(--np-ink); }
 .text-bold { font-weight: 700 !important; color: var(--np-ink) !important; }
 .text-green-icon { color: var(--np-green); }
 .text-teal-icon { color: var(--np-teal); }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
 .text-amber-icon { color: var(--np-amber); }

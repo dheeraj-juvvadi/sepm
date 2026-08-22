@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import { fetchIAMUsers, updateUserRole, toggleUserStatus, fetchRoles, inviteUser } from '../data/mockData';
 import Sidebar from '../components/Sidebar';
+import Modal from '../components/Modal';
 import toast from 'react-hot-toast';
 import {
   HiOutlineUserPlus,
@@ -11,7 +12,6 @@ import {
   HiOutlineMagnifyingGlass,
   HiOutlineCheckCircle,
   HiOutlineXCircle,
-  HiOutlineXMark,
 } from 'react-icons/hi2';
 import './IAMPage.css';
 
@@ -43,6 +43,7 @@ export default function IAMPage() {
   const [showInviteModal, setShowInviteModal] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
   const [selectedUser, setSelectedUser] = useState(null);
+  const [pendingUserId, setPendingUserId] = useState(null);
 
   const loadUsers = useCallback(async () => {
     setLoading(true);
@@ -67,6 +68,7 @@ export default function IAMPage() {
 
   const handleRoleChange = async (userId, newRole) => {
     try {
+      setPendingUserId(userId);
       await updateUserRole(userId, newRole);
       setUsers(prev => prev.map(u => u.id === userId ? { ...u, role: newRole } : u));
       // If we changed our own role, refresh the session to update permissions
@@ -75,17 +77,22 @@ export default function IAMPage() {
       setEditingUser(null);
     } catch {
       toast.error('Failed to update role');
+    } finally {
+      setPendingUserId(null);
     }
   };
 
   const handleToggleStatus = async (userId, currentStatus) => {
     const newStatus = currentStatus === 'active' ? 'suspended' : 'active';
     try {
+      setPendingUserId(userId);
       await toggleUserStatus(userId, newStatus);
       setUsers(prev => prev.map(u => u.id === userId ? { ...u, status: newStatus } : u));
       toast.success(`User ${newStatus === 'active' ? 'activated' : 'suspended'}`);
     } catch {
       toast.error('Failed to update status');
+    } finally {
+      setPendingUserId(null);
     }
   };
 
@@ -175,7 +182,7 @@ export default function IAMPage() {
                 {filteredUsers.map(u => (
                   <tr key={u.id} className={u.status === 'suspended' ? 'row-suspended' : ''}>
                     <td>
-                      <div className="user-cell-iam" onClick={() => setSelectedUser(u)}>
+                      <button type="button" className="user-cell-iam" onClick={() => setSelectedUser(u)}>
                         <div className="user-avatar-iam" style={{ background: `linear-gradient(135deg, ${ROLE_COLORS[u.role]?.color || '#64748b'}33, ${ROLE_COLORS[u.role]?.color || '#64748b'}66)`, color: ROLE_COLORS[u.role]?.color }}>
                           {u.avatar}
                         </div>
@@ -183,17 +190,32 @@ export default function IAMPage() {
                           <div className="user-name-iam">{u.fullName}</div>
                           <div className="user-email-iam">{u.email}</div>
                         </div>
-                      </div>
+                      </button>
                     </td>
                     <td>
                       {editingUser === u.id ? (
-                        <select className="role-select" value={u.role} onChange={e => handleRoleChange(u.id, e.target.value)} onBlur={() => setEditingUser(null)} autoFocus>
+                        <select
+                          className="role-select"
+                          value={u.role}
+                          onChange={e => handleRoleChange(u.id, e.target.value)}
+                          onBlur={() => setEditingUser(null)}
+                          autoFocus
+                          disabled={pendingUserId === u.id}
+                          aria-label={`Role for ${u.fullName}`}
+                        >
                           {roles.map(r => <option key={r} value={r}>{r}</option>)}
                         </select>
                       ) : (
-                        <span className="role-badge" style={{ background: ROLE_COLORS[u.role]?.bg, color: ROLE_COLORS[u.role]?.color, borderColor: ROLE_COLORS[u.role]?.border }} onClick={() => setEditingUser(u.id)}>
+                        <button
+                          type="button"
+                          className="role-badge role-edit-btn"
+                          disabled={pendingUserId === u.id}
+                          style={{ background: ROLE_COLORS[u.role]?.bg, color: ROLE_COLORS[u.role]?.color, borderColor: ROLE_COLORS[u.role]?.border }}
+                          onClick={() => setEditingUser(u.id)}
+                          aria-label={`Change role for ${u.fullName}`}
+                        >
                           {u.role} <HiOutlinePencilSquare size={12} />
-                        </span>
+                        </button>
                       )}
                     </td>
                     <td>
@@ -217,6 +239,7 @@ export default function IAMPage() {
                         </button>
                         <button
                           className={`action-btn ${u.status === 'active' ? 'btn-danger' : 'btn-success'}`}
+                          disabled={pendingUserId === u.id}
                           onClick={() => handleToggleStatus(u.id, u.status)}
                           title={u.status === 'active' ? 'Suspend user' : 'Activate user'}
                         >
@@ -248,12 +271,7 @@ export default function IAMPage() {
 function UserDetailPanel({ user, onClose }) {
   const permissions = PERMISSION_MAP[user.role] || [];
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-content user-detail-modal" onClick={e => e.stopPropagation()}>
-        <div className="modal-header">
-          <h3>User Details</h3>
-          <button className="modal-close" onClick={onClose}><HiOutlineXMark /></button>
-        </div>
+    <Modal title="User Details" onClose={onClose} className="user-detail-modal">
         <div className="modal-body">
           <div className="user-detail-top">
             <div className="user-avatar-lg" style={{ background: `linear-gradient(135deg, ${ROLE_COLORS[user.role]?.color}33, ${ROLE_COLORS[user.role]?.color}66)`, color: ROLE_COLORS[user.role]?.color }}>
@@ -284,36 +302,37 @@ function UserDetailPanel({ user, onClose }) {
             </div>
           </div>
         </div>
-      </div>
-    </div>
+    </Modal>
   );
 }
 
 function InviteModal({ roles, onInvite, onClose }) {
   const [email, setEmail] = useState('');
   const [role, setRole] = useState('viewer');
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!email) { toast.error('Email is required'); return; }
-    onInvite(email, role);
+    if (submitting) return;
+    setSubmitting(true);
+    try {
+      await onInvite(email.trim(), role);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-content" onClick={e => e.stopPropagation()}>
-        <div className="modal-header">
-          <h3>Invite User</h3>
-          <button className="modal-close" onClick={onClose}><HiOutlineXMark /></button>
-        </div>
+    <Modal title="Invite User" onClose={onClose}>
         <form onSubmit={handleSubmit} className="modal-body">
           <div className="form-group">
             <label>Email Address</label>
-            <input type="email" placeholder="colleague@company.com" value={email} onChange={e => setEmail(e.target.value)} autoFocus />
+            <label htmlFor="invite-email" className="sr-only">Email address</label>
+            <input id="invite-email" type="email" placeholder="colleague@company.com" value={email} onChange={e => setEmail(e.target.value)} autoFocus disabled={submitting} />
           </div>
           <div className="form-group">
             <label>Role</label>
-            <select value={role} onChange={e => setRole(e.target.value)}>
+            <select aria-label="Invitation role" value={role} onChange={e => setRole(e.target.value)} disabled={submitting}>
               {roles.map(r => <option key={r} value={r}>{r.charAt(0).toUpperCase() + r.slice(1)}</option>)}
             </select>
           </div>
@@ -327,10 +346,9 @@ function InviteModal({ roles, onInvite, onClose }) {
           </div>
           <div className="modal-footer">
             <button type="button" className="btn-secondary" onClick={onClose}>Cancel</button>
-            <button type="submit" className="btn-primary-sm"><HiOutlineUserPlus /> Send Invite</button>
+            <button type="submit" className="btn-primary-sm" disabled={submitting}><HiOutlineUserPlus /> {submitting ? 'Sending...' : 'Send Invite'}</button>
           </div>
         </form>
-      </div>
-    </div>
+    </Modal>
   );
 }

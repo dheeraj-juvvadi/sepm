@@ -1,7 +1,9 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import { fetchDeployments, fetchDeploymentHistory, triggerDeploy, rollbackDeployment, restartDeployment, stopDeployment } from '../data/mockData';
+import { v4 } from '../utils/uuid';
 import Sidebar from '../components/Sidebar';
+import Modal from '../components/Modal';
 import toast from 'react-hot-toast';
 import {
   HiOutlineRocketLaunch,
@@ -13,7 +15,6 @@ import {
   HiOutlineExclamationTriangle,
   HiOutlineCodeBracket,
   HiOutlineArrowUturnLeft,
-  HiOutlineXMark,
   HiOutlinePlayCircle,
   HiOutlineEllipsisVertical,
   HiOutlineGlobeAlt,
@@ -60,6 +61,8 @@ export default function DeploymentsPage() {
   const [historyLoading, setHistoryLoading] = useState(false);
   const [showNewDeploy, setShowNewDeploy] = useState(false);
   const [actionMenu, setActionMenu] = useState(null);
+  const [busyAction, setBusyAction] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
 
   const loadDeployments = useCallback(async () => {
     setLoading(true);
@@ -88,6 +91,7 @@ export default function DeploymentsPage() {
   };
 
   const openDetail = async (dep) => {
+    if (!dep?.id || dep.id.startsWith('temp-')) return;
     setSelectedDep(dep);
     setHistoryLoading(true);
     try {
@@ -113,36 +117,70 @@ export default function DeploymentsPage() {
 
   const handleRestart = async (depId) => {
     try {
+      setBusyAction(depId);
       await restartDeployment(depId);
       toast.success('Restart initiated');
       setActionMenu(null);
       loadDeployments();
     } catch {
       toast.error('Restart failed');
+    } finally {
+      setBusyAction(null);
     }
   };
 
   const handleStop = async (depId) => {
     try {
+      setBusyAction(depId);
       await stopDeployment(depId);
       toast.success('Deployment stopped');
       setActionMenu(null);
       loadDeployments();
     } catch {
       toast.error('Stop failed');
+    } finally {
+      setBusyAction(null);
     }
   };
 
   const handleNewDeploy = async (e) => {
     e.preventDefault();
+    if (submitting) return;
     const form = new FormData(e.target);
+    const serviceName = String(form.get('service') || '').trim();
+    const version = String(form.get('version') || '').trim();
+    if (!serviceName || !version) return;
+    const temporaryId = `temp-${v4()}`;
+    const optimisticDeployment = {
+      id: temporaryId,
+      name: serviceName,
+      environment: form.get('env'),
+      status: 'deploying',
+      version,
+      branch: 'local',
+      commit: 'pending',
+      author: 'You',
+      region: 'us-east-1',
+      instances: 0,
+      cpu: 0,
+      memory: 0,
+      createdAt: new Date().toISOString(),
+      duration: '—',
+      method: 'Manual',
+      pipeline: null,
+    };
+    setDeployments(prev => [optimisticDeployment, ...prev]);
+    setSubmitting(true);
     try {
-      await triggerDeploy(form.get('service'), form.get('env'), form.get('version'));
+      await triggerDeploy(serviceName, optimisticDeployment.environment, version);
       toast.success('Deployment triggered!');
       setShowNewDeploy(false);
-      loadDeployments();
+      await loadDeployments();
     } catch {
+      setDeployments(prev => prev.filter(dep => dep.id !== temporaryId));
       toast.error('Deploy failed');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -224,47 +262,57 @@ export default function DeploymentsPage() {
               const StatusIcon = statusCfg.icon;
               const envColor = ENV_COLORS[dep.environment] || ENV_COLORS.development;
               return (
-                <div key={dep.id} className={`deploy-card status-border-${dep.status}`} onClick={() => openDetail(dep)}>
-                  <div className="deploy-card-header">
-                    <div className="deploy-card-title">
-                      <HiOutlineServerStack className="svc-icon" />
-                      <div>
-                        <h3>{dep.name}</h3>
-                        <span className="deploy-version">
-                          <HiOutlineCodeBracket /> {dep.version}
-                        </span>
+                <article key={dep.id} className={`deploy-card status-border-${dep.status}`}>
+                  <button type="button" className="deploy-card-open" onClick={() => openDetail(dep)} aria-label={`View ${dep.name} details`}>
+                    <div className="deploy-card-header">
+                      <div className="deploy-card-title">
+                        <HiOutlineServerStack className="svc-icon" />
+                        <div>
+                          <h3>{dep.name}</h3>
+                          <span className="deploy-version">
+                            <HiOutlineCodeBracket /> {dep.version}
+                          </span>
+                        </div>
                       </div>
                     </div>
-                    <div className="deploy-card-actions" onClick={e => e.stopPropagation()}>
-                      <button className="action-menu-btn" onClick={() => setActionMenu(actionMenu === dep.id ? null : dep.id)}>
-                        <HiOutlineEllipsisVertical />
-                      </button>
+                  </button>
+                  <div className="deploy-card-actions">
+                    <button
+                      type="button"
+                      aria-haspopup="menu"
+                      aria-expanded={actionMenu === dep.id}
+                      className="action-menu-btn"
+                      aria-label={`Actions for ${dep.name}`}
+                      disabled={busyAction === dep.id}
+                      onClick={() => setActionMenu(actionMenu === dep.id ? null : dep.id)}
+                    >
+                      <HiOutlineEllipsisVertical />
+                    </button>
                       {actionMenu === dep.id && (
-                        <div className="action-dropdown">
+                        <div className="action-dropdown" role="menu" aria-label={`${dep.name} actions`}>
                           {dep.status === 'running' && (
-                            <button onClick={() => handleRestart(dep.id)}>
+                            <button type="button" role="menuitem" disabled={busyAction === dep.id} onClick={() => handleRestart(dep.id)}>
                               <HiOutlineArrowPath /> Restart
                             </button>
                           )}
                           {dep.status === 'running' && (
-                            <button className="danger" onClick={() => handleStop(dep.id)}>
+                            <button type="button" role="menuitem" className="danger" disabled={busyAction === dep.id} onClick={() => handleStop(dep.id)}>
                               <HiOutlineStopCircle /> Stop
                             </button>
                           )}
                           {dep.status === 'stopped' && (
-                            <button onClick={() => handleRestart(dep.id)}>
+                            <button type="button" role="menuitem" disabled={busyAction === dep.id} onClick={() => handleRestart(dep.id)}>
                               <HiOutlinePlayCircle /> Start
                             </button>
                           )}
                           {dep.status === 'failed' && (
-                            <button onClick={() => handleRestart(dep.id)}>
+                            <button type="button" role="menuitem" disabled={busyAction === dep.id} onClick={() => handleRestart(dep.id)}>
                               <HiOutlineArrowPath /> Retry
                             </button>
                           )}
                         </div>
                       )}
                     </div>
-                  </div>
 
                   <div className="deploy-card-badges">
                     <span className="env-badge" style={{ background: envColor.bg, color: envColor.color, borderColor: envColor.border }}>
@@ -315,7 +363,7 @@ export default function DeploymentsPage() {
                     <span className="deploy-author">{dep.author}</span>
                     <span className="deploy-method">{dep.method}{dep.pipeline ? ` · ${dep.pipeline}` : ''}</span>
                   </div>
-                </div>
+                </article>
               );
             })}
           </div>
@@ -323,16 +371,7 @@ export default function DeploymentsPage() {
 
         {/* Detail Modal */}
         {selectedDep && (
-          <div className="modal-overlay" onClick={() => setSelectedDep(null)}>
-            <div className="deploy-detail-modal" onClick={e => e.stopPropagation()}>
-              <div className="modal-header">
-                <div>
-                  <h2>{selectedDep.name}</h2>
-                  <span className="deploy-version"><HiOutlineCodeBracket /> {selectedDep.version} · {selectedDep.environment}</span>
-                </div>
-                <button className="modal-close" onClick={() => setSelectedDep(null)}><HiOutlineXMark /></button>
-              </div>
-
+          <Modal title={`${selectedDep.name} · ${selectedDep.environment}`} onClose={() => setSelectedDep(null)} className="deploy-detail-modal">
               <div className="modal-body">
                 <div className="detail-grid">
                   <div className="detail-item"><span className="detail-label">Status</span><span className="detail-value" style={{ color: (STATUS_CONFIG[selectedDep.status] || STATUS_CONFIG.stopped).color }}>{(STATUS_CONFIG[selectedDep.status] || STATUS_CONFIG.stopped).label}</span></div>
@@ -383,22 +422,16 @@ export default function DeploymentsPage() {
                   )}
                 </div>
               </div>
-            </div>
-          </div>
+          </Modal>
         )}
 
         {/* New Deploy Modal */}
         {showNewDeploy && (
-          <div className="modal-overlay" onClick={() => setShowNewDeploy(false)}>
-            <div className="new-deploy-modal" onClick={e => e.stopPropagation()}>
-              <div className="modal-header">
-                <h2>New Deployment</h2>
-                <button className="modal-close" onClick={() => setShowNewDeploy(false)}><HiOutlineXMark /></button>
-              </div>
+          <Modal title="New Deployment" onClose={() => setShowNewDeploy(false)} className="new-deploy-modal">
               <form onSubmit={handleNewDeploy}>
                 <div className="form-group">
                   <label>Service Name</label>
-                  <input name="service" required placeholder="e.g. api-service" className="form-input" />
+                  <input name="service" required placeholder="e.g. api-service" className="form-input" disabled={submitting} />
                 </div>
                 <div className="form-group">
                   <label>Environment</label>
@@ -410,15 +443,14 @@ export default function DeploymentsPage() {
                 </div>
                 <div className="form-group">
                   <label>Version / Tag</label>
-                  <input name="version" required placeholder="e.g. v2.5.0" className="form-input" />
+                  <input name="version" required placeholder="e.g. v2.5.0" className="form-input" disabled={submitting} />
                 </div>
                 <div className="form-actions">
-                  <button type="button" className="btn-secondary" onClick={() => setShowNewDeploy(false)}>Cancel</button>
-                  <button type="submit" className="btn-primary"><HiOutlineRocketLaunch /> Deploy</button>
+                  <button type="button" className="btn-secondary" onClick={() => setShowNewDeploy(false)} disabled={submitting}>Cancel</button>
+                  <button type="submit" className="btn-primary" disabled={submitting}><HiOutlineRocketLaunch /> {submitting ? 'Deploying...' : 'Deploy'}</button>
                 </div>
               </form>
-            </div>
-          </div>
+          </Modal>
         )}
       </main>
     </div>

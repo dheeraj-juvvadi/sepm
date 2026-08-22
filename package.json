@@ -1,13 +1,18 @@
 {
   "name": "sepm",
   "version": "1.0.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dheeraj-juvvadi/sepm.git"
+  },
   "description": "",
   "main": "index.js",
   "scripts": {
     "dev": "cd client && npm run dev",
-    "build": "cd client && npm run build",
-    "preview": "cd client && npm run preview",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build": "npm run build --prefix client",
+    "preview": "npm run preview --prefix client",
+    "lint": "npm run lint --prefix client",
+    "test": "npm test --prefix client"
   },
   "keywords": [],
   "author": "",
@@ -28,7 +33,12 @@
     "uuid": "^13.0.0"
   },
   "devDependencies": {
+    "@testing-library/jest-dom": "^7.0.1",
+    "@testing-library/react": "^16.3.2",
+    "@testing-library/user-event": "^14.6.5",
     "concurrently": "^9.2.1",
-    "nodemon": "^3.1.14"
+    "jsdom": "^29.1.1",
+    "nodemon": "^3.1.14",
+    "vitest": "^4.1.11"
   }
 }
