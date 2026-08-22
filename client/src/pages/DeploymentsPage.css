@@ -62,9 +62,14 @@
   border-bottom: 1px solid var(--np-rule);
   transition: background 0.12s; cursor: pointer;
   display: flex; flex-direction: column; gap: 16px;
+  position: relative;
 }
 .deploy-card:nth-child(3n) { border-right: none; }
 .deploy-card:hover { background: var(--np-elevated); }
+.deploy-card-open {
+  display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit;
+  font: inherit; text-align: left; cursor: pointer;
+}
 
 /* Card Header */
 .deploy-card-header {
@@ -90,7 +95,7 @@
 .deploy-version svg { width: 13px; height: 13px; }
 
 /* Actions */
-.deploy-card-actions { position: relative; }
+.deploy-card-actions { position: absolute; top: 18px; right: 18px; z-index: 2; }
 .action-menu-btn {
   width: 30px; height: 30px; border: 1px solid var(--np-rule);
   background: transparent; color: var(--np-muted); cursor: pointer;

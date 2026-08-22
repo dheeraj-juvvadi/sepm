@@ -1,17 +1,11 @@
-import { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 import { login as apiLogin, logout as apiLogout, getSession, getUserPermissions } from '../data/mockData';
-
-const AuthContext = createContext(null);
+import { AuthContext } from './auth-context';
 
 export function AuthProvider({ children }) {
-  const [session, setSession] = useState(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const existing = getSession();
-    if (existing) setSession(existing);
-    setLoading(false);
-  }, []);
+  const existingSession = getSession();
+  const [session, setSession] = useState(existingSession);
+  const loading = false;
 
   const login = async (email, password) => {
     const sess = await apiLogin(email, password);
@@ -30,7 +24,8 @@ export function AuthProvider({ children }) {
     if (existing) setSession({ ...existing });
   }, []);
 
-  const permissions = session?.user ? getUserPermissions(session.user.role) : [];
+  const userRole = session?.user?.role;
+  const permissions = useMemo(() => (userRole ? getUserPermissions(userRole) : []), [userRole]);
   const hasPermission = useCallback((perm) => permissions.includes(perm), [permissions]);
 
   return (
@@ -49,10 +44,4 @@ export function AuthProvider({ children }) {
       {children}
     </AuthContext.Provider>
   );
-}
-
-export function useAuth() {
-  const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error('useAuth must be used within AuthProvider');
-  return ctx;
 }

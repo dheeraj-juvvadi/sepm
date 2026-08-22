@@ -68,6 +68,7 @@
 }
 .svc-table tbody tr { transition: background 0.12s; cursor: pointer; }
 .svc-table tbody tr:hover { background: var(--np-elevated); }
+.svc-table tbody tr:focus-visible { outline: 2px solid var(--np-red); outline-offset: -2px; }
 
 .svc-name-cell { display: flex; flex-direction: column; gap: 2px; }
 .svc-name-cell strong { font-family: var(--font-body); color: var(--np-ink); font-size: 0.86rem; }

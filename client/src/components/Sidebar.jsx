@@ -1,5 +1,5 @@
 import { NavLink, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import {
   HiOutlineCloud,
   HiOutlineRocketLaunch,
@@ -90,9 +90,9 @@ export default function Sidebar() {
                   <HiOutlineUsers /> IAM Management
                 </NavLink>
               )}
-              <a href="#" className="nav-item" onClick={(e) => { e.preventDefault(); toast('Security Center coming soon', { icon: '🛡️' }); }}>
+              <NavLink to="/security" className="nav-item">
                 <HiOutlineShieldCheck /> Security Center
-              </a>
+              </NavLink>
             </div>
           )}
 
@@ -103,9 +103,9 @@ export default function Sidebar() {
                 <HiOutlineCurrencyDollar /> Cost & Billing
               </NavLink>
             )}
-            <a href="#" className="nav-item" onClick={(e) => { e.preventDefault(); toast('Settings coming soon', { icon: '⚙️' }); }}>
+            <NavLink to="/settings" className="nav-item">
               <HiOutlineCog6Tooth /> Settings
-            </a>
+            </NavLink>
           </div>
         </nav>
       </div>

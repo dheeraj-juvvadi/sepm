@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import { fetchCloudServices, fetchBillingData, fetchAuditLogs, fetchDeployments } from '../data/mockData';
 import Sidebar from '../components/Sidebar';
 import { useNavigate } from 'react-router-dom';
@@ -20,7 +20,7 @@ import {
 import './DashboardPage.css';
 
 export default function DashboardPage() {
-  const { tenant, user, hasPermission } = useAuth();
+  const { tenant, hasPermission } = useAuth();
   const navigate = useNavigate();
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -117,7 +117,7 @@ export default function DashboardPage() {
           <>
             {/* KPI Cards */}
             <div className="dash-stats-grid">
-              <div className="dash-stat-card" onClick={() => navigate('/services')} style={{ cursor: 'pointer' }}>
+              <button type="button" className="dash-stat-card dash-stat-action" onClick={() => navigate('/services')}>
                 <div className="dash-stat-icon"><HiOutlineServerStack /></div>
                 <div className="dash-stat-body">
                   <span className="dash-stat-num">{stats.serviceCount}</span>
@@ -127,8 +127,8 @@ export default function DashboardPage() {
                     {stats.errorServices > 0 && <span style={{ color: 'var(--np-red)', marginLeft: 8 }}>{stats.errorServices} error</span>}
                   </span>
                 </div>
-              </div>
-              <div className="dash-stat-card" onClick={() => navigate('/deployments')} style={{ cursor: 'pointer' }}>
+              </button>
+              <button type="button" className="dash-stat-card dash-stat-action" onClick={() => navigate('/deployments')}>
                 <div className="dash-stat-icon"><HiOutlineRocketLaunch /></div>
                 <div className="dash-stat-body">
                   <span className="dash-stat-num">{stats.deployCount}</span>
@@ -138,17 +138,17 @@ export default function DashboardPage() {
                     {stats.failedDeployments > 0 && <span style={{ color: 'var(--np-red)', marginLeft: 8 }}>{stats.failedDeployments} failed</span>}
                   </span>
                 </div>
-              </div>
-              <div className="dash-stat-card" onClick={() => navigate('/billing')} style={{ cursor: 'pointer' }}>
+              </button>
+              <button type="button" className="dash-stat-card dash-stat-action" onClick={() => navigate('/billing')}>
                 <div className="dash-stat-icon"><HiOutlineCurrencyDollar /></div>
                 <div className="dash-stat-body">
                   <span className="dash-stat-num">${stats.currentSpend.toFixed(0)}</span>
                   <span className="dash-stat-label">Monthly Spend</span>
                   <span className="dash-stat-sub">{stats.budgetPct}% of ${stats.totalBudget.toLocaleString()} budget</span>
                 </div>
-              </div>
+              </button>
               {hasPermission('auditLogs') && (
-                <div className="dash-stat-card" onClick={() => navigate('/audit-logs')} style={{ cursor: 'pointer' }}>
+                <button type="button" className="dash-stat-card dash-stat-action" onClick={() => navigate('/audit-logs')}>
                   <div className="dash-stat-icon"><HiOutlineShieldCheck /></div>
                   <div className="dash-stat-body">
                     <span className="dash-stat-num">{stats.auditCount}</span>
@@ -159,14 +159,15 @@ export default function DashboardPage() {
                         : <span style={{ color: 'var(--np-green)' }}>All clear</span>}
                     </span>
                   </div>
-                </div>
+                </button>
               )}
             </div>
 
             {/* Two-column: Budget + Recent Deploys */}
             <div className="dash-detail-grid">
               {/* Budget Overview */}
-              <div className="dash-panel" onClick={() => navigate('/billing')} style={{ cursor: 'pointer' }}>
+              <div className="dash-panel">
+                <button type="button" className="dash-panel-link" onClick={() => navigate('/billing')}>Open billing</button>
                 <div className="dash-panel-header">
                   <h2>Budget Usage</h2>
                   <span className="dash-panel-badge" style={{

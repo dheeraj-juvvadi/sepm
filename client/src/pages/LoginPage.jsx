@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import { getDemoUsers } from '../data/mockData';
 import { HiOutlineCloud, HiOutlineServerStack, HiOutlineChartBarSquare, HiOutlineShieldCheck, HiOutlineCpuChip, HiOutlineEye, HiOutlineEyeSlash } from 'react-icons/hi2';
 import toast from 'react-hot-toast';
@@ -14,6 +14,7 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
+  const [showReset, setShowReset] = useState(false);
 
   const demoUsers = getDemoUsers();
 
@@ -111,12 +112,12 @@ export default function LoginPage() {
             </div>
 
             <div className="form-group">
-              <label htmlFor="password">
-                Password
-                <a href="#" className="forgot-link" onClick={(e) => { e.preventDefault(); toast('Password reset is simulated', { icon: 'ℹ️' }); }}>
+              <div className="password-label-row">
+                <label htmlFor="password">Password</label>
+                <button type="button" className="forgot-link" onClick={() => setShowReset(true)}>
                   Forgot?
-                </a>
-              </label>
+                </button>
+              </div>
               <div className="password-wrapper">
                 <input
                   id="password"
@@ -146,6 +147,7 @@ export default function LoginPage() {
               ) : (
                 'Sign In'
               )}
+              <span className="sr-only">{loading ? 'Signing in' : ''}</span>
             </button>
           </form>
 
@@ -164,6 +166,13 @@ export default function LoginPage() {
               ))}
             </div>
           </div>
+
+          {showReset && (
+            <div className="reset-panel" role="status">
+              <p>This demo uses a local session store. Use a listed demo account with <strong>Password123!</strong> to sign in.</p>
+              <button type="button" className="btn-secondary" onClick={() => setShowReset(false)}>Dismiss</button>
+            </div>
+          )}
         </div>
       </div>
     </div>

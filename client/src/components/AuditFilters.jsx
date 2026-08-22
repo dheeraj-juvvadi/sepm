@@ -8,6 +8,7 @@ export default function AuditFilters({ filters, onChange, categories }) {
         <HiOutlineMagnifyingGlass />
         <input
           type="text"
+          aria-label="Search audit actions, users, and resources"
           placeholder="Search actions, users, resources..."
           value={filters.search}
           onChange={(e) => onChange('search', e.target.value)}

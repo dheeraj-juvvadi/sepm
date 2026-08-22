@@ -7,7 +7,7 @@ import {
   HiOutlineRocketLaunch,
 } from 'react-icons/hi2';
 import toast from 'react-hot-toast';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import Sidebar from '../components/Sidebar';
 import './DeploymentCustomizationPage.css';
 

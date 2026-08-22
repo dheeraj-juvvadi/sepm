@@ -1,0 +1,18 @@
+.security-hero {
+  position: relative; overflow: hidden; margin-bottom: 24px; padding: 32px;
+  border: 1px solid var(--np-rule-strong); background:
+    radial-gradient(circle at 85% 10%, rgba(94,173,164,0.18), transparent 34%),
+    linear-gradient(135deg, #181815, #101010);
+}
+.security-kicker { display: block; margin-bottom: 6px; font: 700 11px/1 var(--font-mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--np-teal); }
+.security-hero strong { display: block; margin-bottom: 10px; font: 900 clamp(44px, 8vw, 82px)/0.9 var(--font-headline); color: var(--np-ink); }
+.security-hero p { max-width: 42ch; }
+.security-pulse { position: absolute; right: -60px; bottom: -80px; width: 240px; height: 240px; border: 1px solid rgba(94,173,164,0.35); border-radius: 50%; animation: security-pulse 4s ease-in-out infinite; }
+.security-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+.security-card { min-height: 190px; padding: 24px; border: 1px solid var(--np-rule); background: linear-gradient(160deg, var(--np-surface), #131311); transition: border-color 160ms, transform 160ms; }
+.security-card:hover { border-color: var(--np-teal); transform: translateY(-3px); }
+.security-card svg { width: 28px; height: 28px; color: var(--np-teal); }
+.security-card h2 { margin: 18px 0 8px; font-size: 1.1rem; }
+.security-card span { display: inline-block; margin-bottom: 12px; padding: 3px 8px; font: 700 10px/1.4 var(--font-mono); text-transform: uppercase; letter-spacing: .1em; color: var(--np-amber); border: 1px solid currentColor; }
+.security-card p { font-size: .9rem; }
+@keyframes security-pulse { 50% { transform: scale(1.16); opacity: .35; } }

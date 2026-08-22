@@ -124,6 +124,8 @@
   background: var(--np-surface);
   transition: background 0.15s;
 }
+.dash-stat-action { border: 1px solid var(--np-rule); background: inherit; color: inherit; font: inherit; text-align: left; }
+.dash-panel-link { margin-left: 12px; }
 .dash-stat-card:last-child { border-right: none; }
 .dash-stat-card:hover { background: var(--np-elevated); }
 

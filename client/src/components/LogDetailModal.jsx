@@ -1,4 +1,4 @@
-import { HiOutlineXMark } from 'react-icons/hi2';
+import Modal from './Modal';
 import './LogDetailModal.css';
 
 export default function LogDetailModal({ log, onClose }) {
@@ -22,14 +22,7 @@ export default function LogDetailModal({ log, onClose }) {
   ];
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-        <div className="modal-header">
-          <h3>Event Details</h3>
-          <button className="modal-close" onClick={onClose}>
-            <HiOutlineXMark />
-          </button>
-        </div>
+    <Modal title="Event Details" onClose={onClose}>
         <div className="modal-body">
           {fields.map((f) => (
             <div className="detail-row" key={f.label}>
@@ -47,7 +40,6 @@ export default function LogDetailModal({ log, onClose }) {
         <div className="modal-footer">
           <button className="btn-secondary" onClick={onClose}>Close</button>
         </div>
-      </div>
-    </div>
+    </Modal>
   );
 }

@@ -45,7 +45,10 @@
 }
 .row-suspended { opacity: 0.5; }
 
-.user-cell-iam { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+.user-cell-iam {
+  width: 100%; display: flex; align-items: center; gap: 12px; padding: 0;
+  border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
 .user-cell-iam:hover .user-name-iam { color: var(--np-red); }
 .user-avatar-iam {
   width: 38px; height: 38px; display: flex;
@@ -66,6 +69,8 @@
   border: 1px solid; transition: all 0.12s;
 }
 .role-badge:hover { filter: brightness(1.15); }
+.role-edit-btn { border-width: 1px; border-style: solid; cursor: pointer; }
+.form-error { margin: 8px 0 16px; padding: 10px 12px; color: var(--np-red); background: var(--np-red-muted); border: 1px solid rgba(204,0,0,0.4); }
 
 .role-select {
   padding: 6px 10px; border: 1.5px solid var(--np-red);
@@ -96,6 +101,7 @@
   display: flex; align-items: center; justify-content: center; transition: all 0.12s;
 }
 .action-btn:hover { border-color: var(--np-red); color: var(--np-red); }
+.action-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .action-btn.btn-danger:hover { border-color: var(--np-red); color: var(--np-red); background: var(--np-red-muted); }
 .action-btn.btn-success:hover { border-color: var(--np-green); color: var(--np-green); background: var(--np-green-bg); }
 .action-btn svg { width: 16px; height: 16px; }
